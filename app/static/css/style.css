@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Animated Chat Interface</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6e8efb, #a777e3);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .chat-container {
+            display: flex;
+            width: 90%;
+            max-width: 1200px;
+            height: 80vh;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+            animation: containerSlide 0.6s ease-out forwards;
+        }
+        
+        @keyframes containerSlide {
+            0% {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .chat-sidebar {
+            width: 25%;
+            border-right: 1px solid rgba(0, 0, 0, 0.1);
+            padding: 25px;
+            background: linear-gradient(to bottom, #f8f9fa, #e9ecef);
+            overflow-y: auto;
+            transition: all 0.4s ease;
+        }
+        
+        .chat-sidebar:hover {
+            box-shadow: 5px 0 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .chat-sidebar h3 {
+            margin-bottom: 25px;
+            color: #495057;
+            position: relative;
+            display: inline-block;
+            font-weight: 600;
+        }
+        
+        .chat-sidebar h3::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 0;
+            width: 40px;
+            height: 3px;
+            background: linear-gradient(to right, #6e8efb, #a777e3);
+            border-radius: 3px;
+            transition: width 0.3s ease;
+        }
+        
+        .chat-sidebar h3:hover::after {
+            width: 100%;
+        }
+        
+        .chat-sidebar h5 {
+            margin-top: 25px;
+            margin-bottom: 15px;
+            color: #6c757d;
+            font-weight: 500;
+        }
+        
+        #user-list {
+            list-style: none;
+        }
+        
+        #user-list li {
+            padding: 12px 15px;
+            margin-bottom: 10px;
+            border-radius: 12px;
+            font-weight: 500;
+            color: #495057;
+            background: white;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        #user-list li::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+            transition: left 0.7s ease;
+        }
+        
+        #user-list li:hover::before {
+            left: 100%;
+        }
+        
+        #user-list li:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        #user-list li::after {
+            content: '';
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #28a745;
+            margin-left: 10px;
+            animation: pulse 1.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0% {
+                transform: scale(0.95);
+                box-shadow: 0 0 0 0 rgba(40, 167, 69, 0.7);
+            }
+            70% {
+                transform: scale(1);
+                box-shadow: 0 0 0 8px rgba(40, 167, 69, 0);
+            }
+            100% {
+                transform: scale(0.95);
+                box-shadow: 0 0 0 0 rgba(40, 167, 69, 0);
+            }
+        }
+        
+        .chat-main {
+            width: 75%;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+        
+        .chat-messages {
+            flex-grow: 1;
+            padding: 25px;
+            overflow-y: auto;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><rect fill="white" x="0" y="0" width="100" height="100"/><path fill="%23f5f5f5" d="M0 0 L100 0 L100 100 Z"/></svg>') no-repeat;
+            background-size: cover;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .message {
+            margin-bottom: 20px;
+            padding: 15px;
+            border-radius: 18px;
+            max-width: 70%;
+            position: relative;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: messageAppear 0.4s ease forwards;
+        }
+        
+        @keyframes messageAppear {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .message .username {
+            font-weight: 600;
+            font-size: 0.85em;
+            margin-bottom: 8px;
+            color: #495057;
+        }
+        
+        .message.my-message {
+            background: linear-gradient(135deg, #6e8efb, #a777e3);
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 5px;
+            box-shadow: 0 4px 15px rgba(110, 142, 251, 0.4);
+        }
+        
+        .message.other-message {
+            background: linear-gradient(135deg, #ffffff, #f0f0f0);
+            color: #212529;
+            align-self: flex-start;
+            border-bottom-left-radius: 5px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.07);
+        }
+        
+        .system-message {
+            text-align: center;
+            color: #6c757d;
+            font-style: italic;
+            font-size: 0.9em;
+            margin: 15px 0;
+            padding: 10px;
+            background: rgba(108, 117, 125, 0.1);
+            border-radius: 10px;
+            opacity: 0;
+            animation: systemMessage 0.5s ease forwards;
+        }
+        
+        @keyframes systemMessage {
+            to {
+                opacity: 1;
+            }
+        }
+        
+        .typing-indicator {
+            padding: 0 25px;
+            height: 30px;
+            font-style: italic;
+            color: #6c757d;
+            display: flex;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .typing-indicator.active {
+            opacity: 1;
+        }
+        
+        .typing-dots {
+            display: inline-flex;
+            margin-left: 8px;
+        }
+        
+        .typing-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #6c757d;
+            margin: 0 2px;
+            opacity: 0.6;
+        }
+        
+        .typing-dot:nth-child(1) {
+            animation: typingAnimation 1.2s infinite;
+        }
+        
+        .typing-dot:nth-child(2) {
+            animation: typingAnimation 1.2s infinite 0.2s;
+        }
+        
+        .typing-dot:nth-child(3) {
+            animation: typingAnimation 1.2s infinite 0.4s;
+        }
+        
+        @keyframes typingAnimation {
+            0%, 60%, 100% {
+                transform: translateY(0);
+            }
+            30% {
+                transform: translateY(-5px);
+            }
+        }
+        
+        .chat-input {
+            padding: 20px;
+            border-top: 1px solid rgba(0, 0, 0, 0.1);
+            background: #f8f9fa;
+            display: flex;
+            align-items: center;
+        }
+        
+        .chat-input input {
+            flex-grow: 1;
+            padding: 15px 20px;
+            border: none;
+            border-radius: 30px;
+            background: white;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+            font-size: 1em;
+        }
+        
+        .chat-input input:focus {
+            outline: none;
+            box-shadow: 0 5px 15px rgba(110, 142, 251, 0.3);
+            transform: translateY(-2px);
+        }
+        
+        .send-button {
+            margin-left: 15px;
+            background: linear-gradient(135deg, #6e8efb, #a777e3);
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(110, 142, 251, 0.4);
+            transition: all 0.3s ease;
+        }
+        
+        .send-button:hover {
+            transform: translateY(-3px) rotate(10deg);
+            box-shadow: 0 7px 20px rgba(110, 142, 251, 0.6);
+        }
+        
+        .send-button:active {
+            transform: translateY(0);
+        }
+        
+        .send-button svg {
+            width: 20px;
+            height: 20px;
+            fill: white;
+        }
+        
+        /* Scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.05);
+            border-radius: 10px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #6e8efb, #a777e3);
+            border-radius: 10px;
+        }
+        
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .chat-container {
+                flex-direction: column;
+                height: 90vh;
+            }
+            
+            .chat-sidebar {
+                width: 100%;
+                height: 25%;
+                border-right: none;
+                border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+            }
+            
+            .chat-main {
+                width: 100%;
+                height: 75%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <div class="chat-sidebar">
+            <h3>Chat Rooms</h3>
+            <h5>Online Users</h5>
+            <ul id="user-list">
+                <li>Alex Johnson</li>
+                <li>Maria Garcia</li>
+                <li>James Smith</li>
+                <li>Sarah Williams</li>
+                <li>Robert Brown</li>
+            </ul>
+        </div>
+        
+        <div class="chat-main">
+            <div class="chat-messages">
+                <div class="message other-message" style="animation-delay: 0.2s">
+                    <div class="username">Maria Garcia</div>
+                    <div class="text">Hey everyone! How's it going?</div>
+                </div>
+                
+                <div class="message my-message" style="animation-delay: 0.4s">
+                    <div class="username">You</div>
+                    <div class="text">Pretty good! Just working on this new chat design.</div>
+                </div>
+                
+                <div class="system-message" style="animation-delay: 0.6s">Robert Brown joined the chat</div>
+                
+                <div class="message other-message" style="animation-delay: 0.8s">
+                    <div class="username">Robert Brown</div>
+                    <div class="text">This interface looks amazing! Love the animations.</div>
+                </div>
+                
+                <div class="message other-message" style="animation-delay: 1.0s">
+                    <div class="username">James Smith</div>
+                    <div class="text">The gradient backgrounds are really slick. Great job!</div>
+                </div>
+            </div>
+            
+            <div class="typing-indicator">
+                <span>Alex is typing</span>
+                <div class="typing-dots">
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                </div>
+            </div>
+            
+            <div class="chat-input">
+                <input type="text" placeholder="Type your message here...">
+                <button class="send-button">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Activate typing indicator for demo purposes
+            setTimeout(() => {
+                document.querySelector('.typing-indicator').classList.add('active');
+            }, 3000);
+            
+            // Simulate sending a message
+            document.querySelector('.send-button').addEventListener('click', function() {
+                const input = document.querySelector('.chat-input input');
+                const message = input.value.trim();
+                
+                if (message) {
+                    const messagesContainer = document.querySelector('.chat-messages');
+                    const newMessage = document.createElement('div');
+                    newMessage.className = 'message my-message';
+                    newMessage.innerHTML = `
+                        <div class="username">You</div>
+                        <div class="text">${message}</div>
+                    `;
+                    
+                    messagesContainer.appendChild(newMessage);
+                    input.value = '';
+                    
+                    // Scroll to bottom
+                    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+                    
+                    // Trigger animation
+                    setTimeout(() => {
+                        newMessage.style.animation = 'messageAppear 0.4s ease forwards';
+                    }, 10);
+                }
+            });
+            
+            // Allow sending message with Enter key
+            document.querySelector('.chat-input input').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    document.querySelector('.send-button').click();
+                }
+            });
+        });
+    </script>
+</body>
+</html>

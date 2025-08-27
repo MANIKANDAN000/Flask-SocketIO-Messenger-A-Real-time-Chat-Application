@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <h2>Chat Lobby</h2>
+    <div class="row">
+        <div class="col-md-6">
+            <h3>Join an Existing Room</h3>
+            {% if rooms %}
+                <ul class="list-group">
+                    {% for room in rooms %}
+                        <li class="list-group-item">
+                            <a href="{{ url_for('main.chat', room_name=room.name) }}">{{ room.name }}</a>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p>No rooms available. Create one!</p>
+            {% endif %}
+        </div>
+        <div class="col-md-6">
+            <h3>Create a New Room</h3>
+            <form method="POST">
+                {{ form.hidden_tag() }}
+                <div class="input-group mb-3">
+                    {{ form.room_name(class="form-control", placeholder="Enter new room name") }}
+                    {{ form.submit(class="btn btn-primary") }}
+                </div>
+            </form>
+        </div>
+    </div>
+{% endblock %}
